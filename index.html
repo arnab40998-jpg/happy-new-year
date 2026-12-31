@@ -26,6 +26,15 @@
   }
   @keyframes moonFloat { from{transform:translateY(0);} to{transform:translateY(14px);} }
 
+  /* Music button */
+  #musicBtn {
+    position:fixed; top:18px; left:18px; z-index:10;
+    width:56px; height:56px; border-radius:50%; border:2px solid rgba(255,255,255,.6);
+    background:rgba(255,255,255,.14); color:white; font-size:26px;
+    cursor:pointer; backdrop-filter:blur(8px);
+    box-shadow:0 0 22px rgba(255,215,0,.45);
+  }
+
   .screen {
     display:none; position:relative; z-index:2; max-width:760px; width:100%;
     background:rgba(255,255,255,.07);
@@ -52,15 +61,13 @@
   h2 { font-size:clamp(26px,6vw,42px); margin-bottom:14px; }
   p { font-size:clamp(15px,3.8vw,20px); font-weight:300; line-height:1.85; margin:14px 0; }
 
-  /* 2027 er dorja */
   #door {
     width:190px; height:300px; margin:25px auto; cursor:pointer;
     background:linear-gradient(135deg,#6d3410,#a85a1d);
     border:8px solid #ffd700; border-radius:95px 95px 18px 18px;
     display:flex; flex-direction:column; justify-content:center; align-items:center;
     box-shadow:0 0 45px rgba(255,215,0,.45), inset 0 0 35px rgba(0,0,0,.45);
-    transition:transform .2s;
-    position:relative;
+    transition:transform .2s; position:relative;
   }
   #door:active { transform:scale(.96); }
   #door.shake { animation:shake .35s; }
@@ -80,7 +87,7 @@
   }
   #knockText { font-size:21px; font-weight:600; color:#ffe66d; }
 
-  button {
+  button.mainBtn {
     margin-top:24px; padding:16px 38px; font-size:20px; font-weight:600;
     font-family:'Poppins',sans-serif; border:none; border-radius:50px;
     background:linear-gradient(90deg,#ffd700,#ff6ec7); color:white;
@@ -116,14 +123,13 @@
 </head>
 <body>
 
+<button id="musicBtn" onclick="toggleMusic()">🔇</button>
 <img class="moon" src="https://emojicdn.elk.sh/🌙?style=apple" alt="">
 
-<!-- Step 1: Dorja -->
 <div class="screen active" id="step1">
   <div class="small">From Arnab <img class="emoji" src="https://emojicdn.elk.sh/✨?style=apple" alt=""></div>
   <h2>2027 Tomar Jonno Wait Korche</h2>
   <p>Notun bochorer dorja bondho ache. Dorjay 3 bar knock koro to dekhi!</p>
-
   <div id="door" onclick="knockDoor()">
     <div class="year">2027</div>
     <div>🚪</div>
@@ -132,7 +138,6 @@
   <div id="knockText">Knock: 0 / 3</div>
 </div>
 
-<!-- Step 2: Tara dhora -->
 <div class="screen" id="step2">
   <h2>Dorja Khule Geche! <img class="emoji" src="https://emojicdn.elk.sh/🎉?style=apple" alt=""></h2>
   <p>Kintu ekhono sesh na. Akash theke 5 ta tara dhore ano, taholei 2027 jolbe!</p>
@@ -140,21 +145,18 @@
   <div id="starGame"></div>
 </div>
 
-<!-- Step 3: Countdown -->
 <div class="screen" id="step3">
   <h2>Ready To? <img class="emoji" src="https://emojicdn.elk.sh/👀?style=apple" alt=""></h2>
   <p>Button-e click korlei countdown shuru hobe...</p>
   <div id="countNum">?</div>
-  <button id="countBtn" onclick="startCountdown()">
+  <button class="mainBtn" id="countBtn" onclick="startCountdown()">
     <img class="emoji" src="https://emojicdn.elk.sh/🎆?style=apple" alt=""> Countdown Shuru Koro
   </button>
 </div>
 
-<!-- Step 4: Final -->
 <div class="screen" id="step4">
   <div class="small">From Arnab <img class="emoji" src="https://emojicdn.elk.sh/✨?style=apple" alt=""></div>
   <h1>Happy New Year 2027</h1>
-
   <p>
     Wishing you a very Happy New Year!
     <img class="emoji" src="https://emojicdn.elk.sh/🎉?style=apple" alt="">
@@ -172,18 +174,15 @@
     <img class="emoji" src="https://emojicdn.elk.sh/😊?style=apple" alt="">
     <img class="emoji" src="https://emojicdn.elk.sh/💖?style=apple" alt="">
   </p>
-
   <div class="sign">
     With lots of love, Arnab
     <img class="emoji" src="https://emojicdn.elk.sh/❤️?style=apple" alt="">
   </div>
-
-  <button onclick="fireworks()">Abar Fireworks Fatao <img class="emoji" src="https://emojicdn.elk.sh/🎆?style=apple" alt=""></button>
+  <button class="mainBtn" onclick="fireworks()">Abar Fireworks Fatao <img class="emoji" src="https://emojicdn.elk.sh/🎆?style=apple" alt=""></button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <script>
-  // Pichone tara
   for (let i = 0; i < 130; i++) {
     const star = document.createElement('div');
     star.className = 'starBg';
@@ -196,6 +195,59 @@
     document.body.appendChild(star);
   }
 
+  /* Music */
+  let audioCtx = null;
+  let musicOn = false;
+  let musicTimer = null;
+  let noteIndex = 0;
+
+  // Happy festive melody
+  const melody = [
+    523.25, 659.25, 783.99, 1046.50,
+    783.99, 1046.50, 1318.51, 1046.50,
+    880.00, 1046.50, 1174.66, 1318.51,
+    1174.66, 1046.50, 783.99, 659.25
+  ];
+
+  function playNote(freq) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.16, audioCtx.currentTime + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.42);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.45);
+  }
+
+  function startMusic() {
+    if (musicOn) return;
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    audioCtx.resume();
+    musicOn = true;
+    document.getElementById('musicBtn').textContent = '🎵';
+
+    musicTimer = setInterval(() => {
+      playNote(melody[noteIndex % melody.length]);
+      noteIndex++;
+    }, 360);
+  }
+
+  function stopMusic() {
+    musicOn = false;
+    clearInterval(musicTimer);
+    document.getElementById('musicBtn').textContent = '🔇';
+  }
+
+  function toggleMusic() {
+    musicOn ? stopMusic() : startMusic();
+  }
+
   let knocks = 0;
   let starsClicked = 0;
   let gameStarted = false;
@@ -204,7 +256,6 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById('step' + step).classList.add('active');
     window.scrollTo(0, 0);
-
     if (step === 2 && !gameStarted) {
       gameStarted = true;
       makeStars();
@@ -212,54 +263,44 @@
   }
 
   function knockDoor() {
+    startMusic();
     knocks++;
     const door = document.getElementById('door');
     door.classList.remove('shake');
     void door.offsetWidth;
     door.classList.add('shake');
-
     document.getElementById('knockText').textContent =
       knocks < 3 ? 'Knock: ' + knocks + ' / 3, aro knock koro!' : 'Dorja khulche...';
-
     confetti({ particleCount:35, spread:60, origin:{ y:.6 } });
-
-    if (knocks === 3) {
-      setTimeout(() => goStep(2), 800);
-    }
+    if (knocks === 3) setTimeout(() => goStep(2), 800);
   }
 
   function makeStars() {
     const game = document.getElementById('starGame');
     const stars = ['⭐','🌟','✨','💫','⭐'];
-
     stars.forEach((star) => {
       const img = document.createElement('img');
       img.src = 'https://emojicdn.elk.sh/' + star + '?style=apple';
       img.className = 'tapStar';
       img.style.left = (Math.random() * 78 + 4) + '%';
       img.style.top = (Math.random() * 72 + 5) + '%';
-
       img.onclick = function() {
         img.remove();
         starsClicked++;
-        document.getElementById('starCount').textContent =
-          'Tara: ' + starsClicked + ' / 5';
+        document.getElementById('starCount').textContent = 'Tara: ' + starsClicked + ' / 5';
         confetti({ particleCount:55, spread:70, origin:{ y:.6 } });
-
-        if (starsClicked === 5) {
-          setTimeout(() => goStep(3), 600);
-        }
+        if (starsClicked === 5) setTimeout(() => goStep(3), 600);
       };
       game.appendChild(img);
     });
   }
 
   function startCountdown() {
+    startMusic();
     document.getElementById('countBtn').style.display = 'none';
     let num = 5;
     const box = document.getElementById('countNum');
     box.textContent = num;
-
     const timer = setInterval(() => {
       num--;
       if (num > 0) {
@@ -269,10 +310,7 @@
         clearInterval(timer);
         box.textContent = '2027!';
         fireworks();
-        setTimeout(() => {
-          goStep(4);
-          fireworks();
-        }, 1100);
+        setTimeout(() => { goStep(4); fireworks(); }, 1100);
       }
     }, 850);
   }
