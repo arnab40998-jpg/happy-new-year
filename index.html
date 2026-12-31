@@ -14,7 +14,6 @@
     overflow-x:hidden; padding:20px;
   }
   .emoji { width:1.1em; height:1.1em; vertical-align:-0.15em; }
-
   #musicBtn {
     position:fixed; top:18px; left:18px; z-index:10;
     width:56px; height:56px; border-radius:50%;
@@ -22,7 +21,6 @@
     background:rgba(255,255,255,.55); font-size:26px; cursor:pointer;
     backdrop-filter:blur(8px); box-shadow:0 8px 25px rgba(255,150,190,.35);
   }
-
   .petal {
     position:fixed; top:-60px; pointer-events:none; z-index:0;
     animation:fall linear infinite; opacity:.9;
@@ -32,7 +30,6 @@
     50% { transform:translateY(55vh) translateX(35px) rotate(180deg); }
     100% { transform:translateY(115vh) translateX(-25px) rotate(360deg); }
   }
-
   .screen {
     display:none; position:relative; z-index:2; max-width:720px; width:100%;
     background:rgba(255,255,255,.62);
@@ -45,7 +42,17 @@
     from { opacity:0; transform:translateY(26px) scale(.97); }
     to { opacity:1; transform:none; }
   }
-
+  .catGif {
+    width:190px; max-width:72vw; border-radius:24px;
+    margin:18px auto; display:block;
+    border:3px solid rgba(255,255,255,.85);
+    box-shadow:0 14px 32px rgba(220,140,180,.32);
+  }
+  .catRow {
+    display:flex; justify-content:center; align-items:center;
+    gap:12px; flex-wrap:wrap; margin:16px 0;
+  }
+  .catRow .catGif { width:145px; margin:0; }
   .small {
     font-family:'Great Vibes',cursive;
     font-size:clamp(36px,7vw,54px); color:#e56aa0;
@@ -59,7 +66,6 @@
   }
   h2 { font-size:clamp(24px,5.5vw,38px); font-weight:600; margin-bottom:14px; color:#7a3d63; }
   p { font-size:clamp(15px,3.8vw,20px); font-weight:300; line-height:1.85; margin:14px 0; }
-
   .progress {
     width:100%; height:10px; background:rgba(229,106,160,.16);
     border-radius:50px; overflow:hidden; margin-bottom:26px;
@@ -67,9 +73,7 @@
   .progressBar {
     height:100%; border-radius:50px;
     background:linear-gradient(90deg,#ffb6d9,#e56aa0);
-    transition:width .7s ease;
   }
-
   button {
     display:block; width:100%; max-width:430px; margin:14px auto 0;
     padding:16px 28px; font-size:18px; font-weight:600;
@@ -83,9 +87,7 @@
     background:rgba(255,255,255,.85); color:#c94f86;
     border:1px solid rgba(229,106,160,.3);
   }
-
-  #reply { min-height:34px; color:#c94f86; font-weight:600; }
-
+  #reply, #guessReply { min-height:34px; color:#c94f86; font-weight:600; }
   #starGame {
     position:relative; height:300px; margin-top:18px;
     background:linear-gradient(180deg,rgba(70,90,180,.16),rgba(255,182,217,.20));
@@ -101,7 +103,6 @@
     to{transform:scale(1.22) rotate(9deg);}
   }
   #starCount { font-size:21px; font-weight:600; color:#c94f86; }
-
   .sign {
     margin-top:28px; font-family:'Great Vibes',cursive;
     font-size:clamp(32px,6vw,46px); color:#e56aa0;
@@ -110,14 +111,14 @@
 </head>
 <body>
 
-<audio id="song" src="song.mp3" loop preload="auto"></audio>
-<button id="musicBtn" onclick="toggleMusic()">🔇</button>
+<audio id="song" src="song.mp3" loop preload="auto" autoplay></audio>
+<button id="musicBtn" onclick="toggleMusic(event)">🎵</button>
 
-<!-- Step 1 -->
 <div class="screen active" id="step1">
   <div class="progress"><div class="progressBar" style="width:8%"></div></div>
   <div class="small">For You</div>
   <h1>Ekta Choto Surprise</h1>
+  <img src="cat1.gif" alt="Dancing Cat" class="catGif">
   <p>
     2026 sesh howar age, tomar jonno kichu ekta baniyechi.
     Kintu sohoje paba na, ektu bhetore jete hobe...
@@ -128,7 +129,6 @@
   </button>
 </div>
 
-<!-- Quiz 1 -->
 <div class="screen" id="step2">
   <div class="progress"><div class="progressBar" style="width:22%"></div></div>
   <h2>Prothom Proshno</h2>
@@ -139,29 +139,27 @@
   <p id="reply"></p>
 </div>
 
-<!-- Quiz 2 -->
 <div class="screen" id="step3">
   <div class="progress"><div class="progressBar" style="width:38%"></div></div>
   <h2>Dwitiyo Proshno</h2>
   <p>2027-e tumi sobcheye beshi ki chao?</p>
+  <img src="cat2.gif" alt="Happy Cat" class="catGif">
   <button class="soft" onclick="goStep(4)">Onek Hasi <img class="emoji" src="https://emojicdn.elk.sh/😄?style=apple" alt=""></button>
   <button class="soft" onclick="goStep(4)">Moner Shanti <img class="emoji" src="https://emojicdn.elk.sh/🕊️?style=apple" alt=""></button>
   <button class="soft" onclick="goStep(4)">Sob Sopno Puron <img class="emoji" src="https://emojicdn.elk.sh/✨?style=apple" alt=""></button>
   <button class="soft" onclick="goStep(4)">Sob Guloi <img class="emoji" src="https://emojicdn.elk.sh/💖?style=apple" alt=""></button>
 </div>
 
-<!-- Quiz 3 -->
 <div class="screen" id="step4">
   <div class="progress"><div class="progressBar" style="width:54%"></div></div>
   <h2>Tritiyo Proshno</h2>
   <p>Guess koro to, ei surprise ta ke baniyeche?</p>
   <button class="soft" onclick="wrongGuess(this)">Keu Na, Emni Esheche</button>
   <button class="soft" onclick="goStep(5)">Arnab <img class="emoji" src="https://emojicdn.elk.sh/👀?style=apple" alt=""></button>
-  <button class="soft" onclick="wrongGuess(this)">Google</button>
+  <button class="soft" onclick="wrongGuess(this)">Ei Cat Ta</button>
   <p id="guessReply"></p>
 </div>
 
-<!-- Game -->
 <div class="screen" id="step5">
   <div class="progress"><div class="progressBar" style="width:70%"></div></div>
   <h2>Thik Dhorecho!</h2>
@@ -174,21 +172,24 @@
   <div id="starGame"></div>
 </div>
 
-<!-- Quiz 4 -->
 <div class="screen" id="step6">
   <div class="progress"><div class="progressBar" style="width:86%"></div></div>
   <h2>Sesh Proshno</h2>
+  <img src="cat3.gif" alt="Excited Cat" class="catGif">
   <p>Surprise ta dekhar jonno ready to?</p>
   <button onclick="goStep(7)">Hya, Ready <img class="emoji" src="https://emojicdn.elk.sh/🌸?style=apple" alt=""></button>
   <button class="soft" onclick="goStep(7)">Na, Tobuo Dekhao <img class="emoji" src="https://emojicdn.elk.sh/😄?style=apple" alt=""></button>
 </div>
 
-<!-- Final -->
 <div class="screen" id="step7">
   <div class="progress"><div class="progressBar" style="width:100%"></div></div>
   <div class="small">From Arnab</div>
   <h1>Happy New Year 2027</h1>
-
+  <div class="catRow">
+    <img src="cat1.gif" alt="Dancing Cat" class="catGif">
+    <img src="cat2.gif" alt="Happy Cat" class="catGif">
+    <img src="cat3.gif" alt="Excited Cat" class="catGif">
+  </div>
   <p>
     Wishing you a very Happy New Year.
     <img class="emoji" src="https://emojicdn.elk.sh/🌸?style=apple" alt="">
@@ -205,7 +206,6 @@
     Tumi sudhu bhalo thako, etai amar wish.
     <img class="emoji" src="https://emojicdn.elk.sh/💖?style=apple" alt="">
   </p>
-
   <div class="sign">— Arnab</div>
 </div>
 
@@ -225,19 +225,37 @@
 
   const song = document.getElementById('song');
   const musicBtn = document.getElementById('musicBtn');
+  let userStoppedMusic = false;
 
   function playSong() {
-    song.play().then(() => {
+    song.muted = false;
+    song.volume = 1;
+    return song.play().then(() => {
       musicBtn.textContent = '🎵';
     }).catch(() => {
-      musicBtn.textContent = '🔇';
+      musicBtn.textContent = '🎵';
     });
   }
 
-  function toggleMusic() {
+  // Page khullei bajanor chesta
+  window.addEventListener('load', () => {
+    playSong();
+  });
+
+  // Browser atkale, prothom tap-ei bajbe
+  document.addEventListener('pointerdown', function firstTap(e) {
+    if (!userStoppedMusic && song.paused && e.target.id !== 'musicBtn') {
+      playSong();
+    }
+  });
+
+  function toggleMusic(e) {
+    e.stopPropagation();
     if (song.paused) {
+      userStoppedMusic = false;
       playSong();
     } else {
+      userStoppedMusic = true;
       song.pause();
       musicBtn.textContent = '🔇';
     }
@@ -255,12 +273,10 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById('step' + step).classList.add('active');
     window.scrollTo(0, 0);
-
     if (step === 5 && !gameStarted) {
       gameStarted = true;
       makeStars();
     }
-
     if (step === 7) {
       confetti({
         particleCount:130, spread:95, startVelocity:32,
@@ -283,28 +299,22 @@
   function makeStars() {
     const game = document.getElementById('starGame');
     const wishes = ['⭐','🌟','✨','💫','⭐'];
-
     wishes.forEach((star) => {
       const img = document.createElement('img');
       img.src = 'https://emojicdn.elk.sh/' + star + '?style=apple';
       img.className = 'tapStar';
       img.style.left = (Math.random() * 78 + 4) + '%';
       img.style.top = (Math.random() * 72 + 5) + '%';
-
       img.onclick = function() {
         img.remove();
         starsClicked++;
-        document.getElementById('starCount').textContent =
-          'Tara: ' + starsClicked + ' / 5';
+        document.getElementById('starCount').textContent = 'Tara: ' + starsClicked + ' / 5';
         confetti({
           particleCount:35, spread:60, startVelocity:26,
           colors:['#ffb6d9','#ffffff','#ffe66d'],
           origin:{ y:.6 }
         });
-
-        if (starsClicked === 5) {
-          setTimeout(() => goStep(6), 650);
-        }
+        if (starsClicked === 5) setTimeout(() => goStep(6), 650);
       };
       game.appendChild(img);
     });
