@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Surprise For You 🎁</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    color: white;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    overflow: hidden;
+    padding: 20px;
+  }
+
+  /* Prothom screen er button */
+  #openBtn {
+    padding: 20px 45px;
+    font-size: 24px;
+    font-weight: bold;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #ffd700, #ff6ec7);
+    color: white;
+    cursor: pointer;
+    animation: pulse 1.2s infinite alternate;
+    box-shadow: 0 0 30px rgba(255, 110, 199, 0.7);
+  }
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+  }
+
+  /* Click korar porer message, age lukano thakbe */
+  #message { display: none; max-width: 700px; }
+  #message.show { display: block; animation: fadeIn 1.5s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 {
+    font-size: clamp(38px, 9vw, 80px);
+    background: linear-gradient(90deg, #ffd700, #ff6ec7, #00e5ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 15px 0;
+  }
+  .from { font-size: clamp(18px, 4vw, 26px); color: #ffd700; }
+  p {
+    font-size: clamp(16px, 4vw, 22px);
+    line-height: 1.7;
+    margin: 15px 0;
+  }
+  .sign { margin-top: 30px; font-size: 20px; color: #ff6ec7; font-weight: bold; }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 1.5s infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: 0.2; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<!-- Prothome sudhu ei button ta dekhabe -->
+<button id="openBtn" onclick="openSurprise()">🎁 Click Koro</button>
+
+<!-- Click korle eta asbe -->
+<div id="message">
+  <div class="from">From Arnab ✨</div>
+  <h1>Happy New Year 2027 🎉</h1>
+  <p>Wishing you a very Happy New Year!</p>
+  <p>
+    Notun bochor tomar jibone niye ashuk onek hasi, onek sukh,
+    ar tomar sob sopno puron hok. Purono bochorer sob dukkho,
+    kosto ar kharap smriti pichone fele, notun kore shuru koro.
+  </p>
+  <p>
+    Asha kori 2027 hobe tomar jiboner sobcheye sundor bochor.
+    Sustho thako, bhalo thako, ar sobsomoy haste thako. 😊
+  </p>
+  <div class="sign">— With lots of love, Arnab ❤️</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+  // Tara banano
+  for (let i = 0; i < 100; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    const size = Math.random() * 3 + 1;
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.left = Math.random() * 100 + 'vw';
+    star.style.top = Math.random() * 100 + 'vh';
+    document.body.appendChild(star);
+  }
+
+  function openSurprise() {
+    document.getElementById('openBtn').style.display = 'none';
+    document.getElementById('message').classList.add('show');
+
+    // Confetti blast
+    confetti({ particleCount: 250, spread: 120, origin: { y: 0.6 } });
+    setTimeout(() => confetti({ particleCount: 150, angle: 60, spread: 80, origin: { x: 0 } }), 300);
+    setTimeout(() => confetti({ particleCount: 150, angle: 120, spread: 80, origin: { x: 1 } }), 600);
+  }
+</script>
+
+</body>
+</html>
